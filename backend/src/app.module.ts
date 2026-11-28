@@ -16,6 +16,7 @@ import { WalletsModule } from './wallets/wallets.module';
 import { SettingsModule } from './settings/settings.module';
 import { StudentsModule } from './students/students.module';
 import { SupportModule } from './support/support.module';
+import { PaymentsModule } from './payments/payments.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { SupportModule } from './support/support.module';
     UploadsModule,
     SettingsModule,
     SupportModule,
+    PaymentsModule,
   ],
   providers: [
     {

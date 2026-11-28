@@ -19,6 +19,17 @@ const tones: Record<string, string> = {
   REFUND: "bg-emerald-50 text-emerald-800",
   FEATURED: "bg-gold text-navy",
   OPEN: "bg-emerald-50 text-emerald-800",
+  SUCCESSFUL: "bg-emerald-50 text-emerald-800",
+  PROCESSING: "bg-sky-50 text-sky-900",
+  FAILED: "bg-red-50 text-red-800",
+  EXPIRED: "bg-navy/10 text-navy/60",
+  DECLINED: "bg-red-50 text-red-800",
+  REFUNDED: "bg-gold-soft text-navy",
+  CREDIT_RECHARGE: "bg-navy/8 text-navy",
+  LESSON_COLLECTION: "bg-gold-soft text-navy",
+  PAID_OUT: "bg-emerald-50 text-emerald-800",
+  PAID: "bg-emerald-50 text-emerald-800",
+  NONE: "bg-navy/10 text-navy/60",
 };
 
 export function StatusBadge({ value }: { value: string }) {

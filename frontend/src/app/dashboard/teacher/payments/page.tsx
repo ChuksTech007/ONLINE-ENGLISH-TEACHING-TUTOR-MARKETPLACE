@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { StatusBadge } from "@/components/StatusBadge";
+import type { SwychrPayment } from "@/lib/swychr";
 
 export default function PaymentSettingsPage() {
   const [lines, setLines] = useState("PayPal: your@email.com");
   const [processor, setProcessor] = useState(false);
   const [saved, setSaved] = useState("");
+  const [collections, setCollections] = useState<SwychrPayment[]>([]);
 
   useEffect(() => {
     api<{ paymentMethods?: { type: string; details: string }[] }>("/teachers/me").then((data) => {
@@ -19,6 +22,9 @@ export default function PaymentSettingsPage() {
           .join("\n") || "PayPal: your@email.com",
       );
     });
+    api<SwychrPayment[]>("/payments/me")
+      .then((rows) => setCollections(rows.filter((row) => row.kind === "LESSON_COLLECTION")))
+      .catch(() => undefined);
   }, []);
 
   async function save(e: React.FormEvent) {
@@ -33,7 +39,7 @@ export default function PaymentSettingsPage() {
     if (processor) {
       paymentMethods.push({
         type: "MERIT_PROCESSOR",
-        details: "Opt in to 10% platform processing when the payment gateway is connected.",
+        details: "Opt in to 10% SwyChr processing. You keep 90% of collected lesson fees.",
       });
     }
     await api("/teachers/me", { method: "PATCH", body: JSON.stringify({ paymentMethods }) });
@@ -59,15 +65,33 @@ export default function PaymentSettingsPage() {
       <section className="rounded-[1.6rem] bg-white p-6 shadow-sm">
         <h2 className="font-display text-2xl text-navy">Option B — Merit English payment processing</h2>
         <p className="mt-2 text-sm text-navy/65">
-          Optional. A 10% processing fee applies only to payments actually processed through Merit. Direct payments are never charged this fee. Gateway collection is not live in this demo — your preference is stored for when it is connected.
+          Optional. Students can pay this lesson through SwyChr Connect. Merit keeps 10% processing and records 90% as your net for payout. Direct payments in Option A never attract this fee.
         </p>
         <label className="mt-4 flex items-start gap-3 text-sm text-navy">
           <input type="checkbox" className="mt-1" checked={processor} onChange={(e) => setProcessor(e.target.checked)} />
-          I would like Merit English to process student payments when that service is available (10% processing fee).
+          I would like Merit English to collect lesson fees through SwyChr (10% processing fee).
         </label>
       </section>
       <button className="btn-primary">Save payment settings</button>
       {saved && <p className="rounded-2xl bg-gold-soft/60 px-4 py-3 text-sm text-navy">{saved}</p>}
+      {collections.length > 0 && (
+        <section className="rounded-[1.6rem] bg-white p-6 shadow-sm">
+          <h2 className="font-display text-2xl text-navy">Collected lesson payments</h2>
+          <ul className="mt-4 space-y-3 text-sm">
+            {collections.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-cream px-4 py-3">
+                <span className="text-navy/70">
+                  ${row.amountUsd} · net ${row.teacherNetUsd}
+                </span>
+                <span className="flex items-center gap-2">
+                  <StatusBadge value={row.status} />
+                  <StatusBadge value={row.payoutStatus} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </form>
   );
 }

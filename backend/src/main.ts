@@ -12,7 +12,7 @@ async function bootstrap() {
     if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   }
 
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
   app.setGlobalPrefix('api');
   app.use(cookieParser());
   app.useGlobalPipes(

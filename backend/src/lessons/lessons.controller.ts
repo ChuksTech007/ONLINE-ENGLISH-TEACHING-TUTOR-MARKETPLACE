@@ -70,6 +70,11 @@ export class LessonsController {
     return this.lessons.list(user.id, user.role);
   }
 
+  @Get(':id')
+  one(@CurrentUser() user: { id: string; role: Role }, @Param('id') id: string) {
+    return this.lessons.getOne(user.id, user.role, id);
+  }
+
   @Post()
   @Roles(Role.STUDENT)
   request(

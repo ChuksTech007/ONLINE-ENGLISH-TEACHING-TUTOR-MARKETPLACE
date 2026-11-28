@@ -81,6 +81,7 @@ model User {
   verifyTokens    EmailVerifyToken[]
   supportThreads  SupportThread[]
   supportMessages SupportMessage[]
+  swychrPayments  SwychrPayment[]
 }
 
 model EmailVerifyToken {
@@ -147,6 +148,7 @@ model TeacherProfile {
   reviews       Review[]
   contacts      StudentTeacherContact[]
   conversations Conversation[]
+  swychrPayments SwychrPayment[]
 }
 
 model Certificate {
@@ -297,6 +299,7 @@ model Lesson {
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
   review      Review?
+  swychrPayments SwychrPayment[]
 
   @@index([teacherId, startAt])
   @@index([studentId, startAt])
@@ -379,4 +382,56 @@ model SupportMessage {
   createdAt DateTime      @default(now())
 
   @@index([threadId, createdAt])
+}
+
+enum SwychrPaymentKind {
+  CREDIT_RECHARGE
+  LESSON_COLLECTION
+}
+
+enum SwychrPaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCESSFUL
+  FAILED
+  EXPIRED
+  DECLINED
+  REJECTED
+  REFUNDED
+}
+
+model SwychrPayment {
+  id              String              @id @default(cuid())
+  kind            SwychrPaymentKind
+  status          SwychrPaymentStatus @default(PENDING)
+  mode            String              @default("sandbox")
+  transactionId   String              @unique
+  swychrReference String?
+  swychrLinkId    String?
+  paymentUrl      String?
+  amountUsd       Decimal             @db.Decimal(12, 2)
+  chargeAmount    Decimal             @db.Decimal(12, 2)
+  chargeCurrency  String              @default("USD")
+  countryCode     String
+  paymentMethod   String              @default("MOBILE")
+  mobile          String
+  description     String
+  userId          String
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teacherId       String?
+  teacher         TeacherProfile?     @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  lessonId        String?
+  lesson          Lesson?             @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  platformFeeUsd  Decimal             @default(0) @db.Decimal(12, 2)
+  teacherNetUsd   Decimal             @default(0) @db.Decimal(12, 2)
+  payoutStatus    String              @default("NONE")
+  credited        Boolean             @default(false)
+  metadata        Json?
+  paidAt          DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, kind])
+  @@index([lessonId])
 }

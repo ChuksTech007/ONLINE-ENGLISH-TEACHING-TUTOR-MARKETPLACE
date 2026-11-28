@@ -41,16 +41,16 @@ export class WalletsController {
   }
 
   @Post('purchase')
-  purchase(@CurrentUser() user: { id: string }, @Body() dto: PurchaseDto) {
-    if (dto.packageId) return this.wallets.purchasePackage(user.id, dto.packageId);
-    if (dto.amount != null) return this.wallets.purchaseCustom(user.id, dto.amount);
-    throw new BadRequestException('Provide a package or a custom amount of at least $5');
+  purchase() {
+    throw new BadRequestException(
+      'Advertising credits are purchased through SwyChr. Use POST /payments/recharge.',
+    );
   }
 
   @Post('recharge')
-  recharge(@CurrentUser() user: { id: string }, @Body() dto: PurchaseDto) {
-    if (dto.packageId) return this.wallets.purchasePackage(user.id, dto.packageId);
-    if (dto.amount != null) return this.wallets.purchaseCustom(user.id, dto.amount);
-    throw new BadRequestException('Provide a package or a custom amount of at least $5');
+  recharge() {
+    throw new BadRequestException(
+      'Advertising credits are purchased through SwyChr. Use POST /payments/recharge.',
+    );
   }
 }

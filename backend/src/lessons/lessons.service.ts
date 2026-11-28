@@ -4,9 +4,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { LessonStatus, MeetingPlatform, Role } from '@prisma/client';
+import { LessonStatus, MeetingPlatform, Role, SwychrPaymentKind, SwychrPaymentStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { moneyString } from '../common/utils/money';
 
 @Injectable()
 export class LessonsService {
@@ -65,35 +66,22 @@ export class LessonsService {
         : { student: { userId } };
     const rows = await this.prisma.lesson.findMany({
       where,
-      include: {
-        student: { include: { user: true } },
-        teacher: { include: { user: true } },
-        review: true,
-      },
+      include: this.lessonInclude,
       orderBy: { startAt: 'desc' },
     });
-    return rows.map((lesson) => ({
-      id: lesson.id,
-      title: lesson.title,
-      description: lesson.description,
-      startAt: lesson.startAt,
-      endAt: lesson.endAt,
-      status: lesson.status,
-      platform: lesson.platform,
-      meetingUrl: lesson.meetingUrl,
-      canJoin: this.canJoin(lesson.startAt, lesson.endAt, lesson.status, lesson.meetingUrl),
-      hasReview: Boolean(lesson.review),
-      student: {
-        firstName: lesson.student.user.firstName,
-        lastName: lesson.student.user.lastName,
-      },
-      teacher: {
-        firstName: lesson.teacher.user.firstName,
-        lastName: lesson.teacher.user.lastName,
-        slug: lesson.teacher.slug,
-        photoUrl: lesson.teacher.photoUrl,
-      },
-    }));
+    return rows.map((lesson) => this.serialize(lesson));
+  }
+
+  async getOne(userId: string, role: Role, lessonId: string) {
+    const lesson = await this.prisma.lesson.findUnique({
+      where: { id: lessonId },
+      include: this.lessonInclude,
+    });
+    if (!lesson) throw new NotFoundException('Lesson not found');
+    const owns =
+      role === Role.TEACHER ? lesson.teacher.userId === userId : lesson.student.userId === userId;
+    if (!owns) throw new ForbiddenException();
+    return this.serialize(lesson);
   }
 
   async update(teacherUserId: string, lessonId: string, dto: {
@@ -152,6 +140,60 @@ export class LessonsService {
 
   async complete(teacherUserId: string, lessonId: string) {
     return this.update(teacherUserId, lessonId, { status: LessonStatus.COMPLETED });
+  }
+
+  private lessonInclude = {
+    student: { include: { user: true } },
+    teacher: { include: { user: true } },
+    review: true,
+    swychrPayments: {
+      where: { kind: SwychrPaymentKind.LESSON_COLLECTION },
+      orderBy: { createdAt: 'desc' as const },
+      take: 5,
+    },
+  };
+
+  private serialize(
+    lesson: NonNullable<Awaited<ReturnType<LessonsService['loadLesson']>>>,
+  ) {
+    const methods = Array.isArray(lesson.teacher.paymentMethods)
+      ? (lesson.teacher.paymentMethods as { type?: string; details?: string }[])
+      : [];
+    const meritProcessor = methods.some((m) => m.type === 'MERIT_PROCESSOR');
+    const paidThroughMerit = lesson.swychrPayments.some((p) => p.status === SwychrPaymentStatus.SUCCESSFUL);
+    return {
+      id: lesson.id,
+      title: lesson.title,
+      description: lesson.description,
+      startAt: lesson.startAt,
+      endAt: lesson.endAt,
+      status: lesson.status,
+      platform: lesson.platform,
+      meetingUrl: lesson.meetingUrl,
+      canJoin: this.canJoin(lesson.startAt, lesson.endAt, lesson.status, lesson.meetingUrl),
+      hasReview: Boolean(lesson.review),
+      meritProcessor,
+      paidThroughMerit,
+      hourlyRate: moneyString(lesson.teacher.hourlyRate),
+      paymentMethods: methods.filter((m) => m.type && m.type !== 'MERIT_PROCESSOR'),
+      student: {
+        firstName: lesson.student.user.firstName,
+        lastName: lesson.student.user.lastName,
+      },
+      teacher: {
+        firstName: lesson.teacher.user.firstName,
+        lastName: lesson.teacher.user.lastName,
+        slug: lesson.teacher.slug,
+        photoUrl: lesson.teacher.photoUrl,
+      },
+    };
+  }
+
+  private loadLesson(id: string) {
+    return this.prisma.lesson.findUnique({
+      where: { id },
+      include: this.lessonInclude,
+    });
   }
 
   private canJoin(

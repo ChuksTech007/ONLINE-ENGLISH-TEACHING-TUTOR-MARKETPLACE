@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { EmptyState } from "@/components/EmptyState";
@@ -16,6 +17,8 @@ type Lesson = {
   meetingUrl?: string | null;
   canJoin: boolean;
   hasReview: boolean;
+  meritProcessor?: boolean;
+  paidThroughMerit?: boolean;
   student: { firstName: string; lastName: string };
   teacher: { firstName: string; lastName: string };
 };
@@ -61,7 +64,7 @@ export default function LessonsPage() {
     <div>
       <h1 className="font-display text-3xl text-navy">Lessons</h1>
       <p className="mt-2 text-sm text-navy/60">
-        Classes happen on Zoom, Google Meet or Teams. The teacher pastes a meeting link. Pay the teacher directly using the method on their profile.
+        Classes happen on Zoom, Google Meet or Teams. The teacher pastes a meeting link. Pay the teacher directly, or through Merit if they opted into the 10% SwyChr processor.
       </p>
       <div className="mt-6 space-y-4">
         {rows === null && <div className="skeleton h-40 rounded-[1.6rem]" />}
@@ -118,6 +121,17 @@ export default function LessonsPage() {
                 <button className="btn-soft" onClick={() => update(lesson.id, { status: "CANCELLED" })}>
                   Cancel
                 </button>
+              </div>
+            )}
+            {user?.role === "STUDENT" && lesson.meritProcessor && (
+              <div className="mt-4">
+                {lesson.paidThroughMerit ? (
+                  <StatusBadge value="PAID" />
+                ) : (
+                  <Link href={`/dashboard/lessons/${lesson.id}/pay`} className="btn-gold py-2 text-sm">
+                    Pay through Merit
+                  </Link>
+                )}
               </div>
             )}
             {user?.role === "STUDENT" && lesson.status === "COMPLETED" && !lesson.hasReview && (

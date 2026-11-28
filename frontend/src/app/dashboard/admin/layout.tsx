@@ -20,7 +20,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       tone="admin"
       kicker="Operations console"
       title={`${user.firstName} ${user.lastName}`}
-      subtitle="Approve teachers, set the contact fee, and audit advertising wallets. Lesson money never appears here."
+      subtitle="Approve teachers, audit advertising wallets, and settle SwyChr collections."
       links={adminLinks}
     >
       {children}

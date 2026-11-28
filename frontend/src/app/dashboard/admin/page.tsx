@@ -29,7 +29,7 @@ export default function AdminHomePage() {
         <p className="text-xs uppercase tracking-[0.18em] text-gold">Independent operations console</p>
         <h1 className="mt-2 font-display text-3xl">Marketplace control</h1>
         <p className="mt-2 max-w-2xl text-sm text-cream/65">
-          This workspace is for administrators only. Approve teacher profiles, set the student-contact fee, and audit advertising wallets. Lesson money never appears here.
+          This workspace is for administrators only. Approve teacher profiles, set the student-contact fee, audit advertising wallets, and settle SwyChr collections. Direct lesson fees stay off-platform.
         </p>
       </div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -50,7 +50,7 @@ export default function AdminHomePage() {
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
         {[
           { href: "/dashboard/admin/teachers", label: "Review teacher applications", body: "Approve, reject with a reason, suspend or reactivate.", icon: Users },
-          { href: "/dashboard/admin/finance", label: "Advertising finance", body: "Change the contact fee and inspect the credit ledger.", icon: Landmark },
+          { href: "/dashboard/admin/finance", label: "Finance", body: "Contact fee, advertising ledger, and SwyChr collections.", icon: Landmark },
           { href: "/dashboard/admin/support", label: "Customer live chat", body: "Reply to visitors from the public site widget.", icon: Headphones },
           { href: "/trust", label: "Public trust page", body: "How Merit talks about money, safety and advertising credits.", icon: Shield },
         ].map((item) => (

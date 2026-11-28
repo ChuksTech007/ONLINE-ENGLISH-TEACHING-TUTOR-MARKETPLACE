@@ -295,7 +295,7 @@ export default function TeacherProfilePage() {
           <article className="rounded-[1.6rem] bg-white p-8 shadow-sm">
             <h2 className="font-display text-2xl text-navy">How to pay {teacher.firstName}</h2>
             <p className="mt-2 text-sm text-navy/60">
-              Lesson payments go directly to the teacher. Merit does not collect lesson fees and does not hold escrow.
+              Direct payments go to the teacher. If they opted in, you can also pay through Merit’s SwyChr processor (10% fee).
             </p>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {(teacher.paymentMethods || []).length === 0 && (
@@ -303,8 +303,14 @@ export default function TeacherProfilePage() {
               )}
               {(teacher.paymentMethods || []).map((method) => (
                 <li key={method.type} className="rounded-2xl bg-cream p-4">
-                  <div className="text-xs uppercase tracking-wide text-navy/45">{method.type}</div>
-                  <div className="mt-1 text-navy">{method.details}</div>
+                  <div className="text-xs uppercase tracking-wide text-navy/45">
+                    {method.type === "MERIT_PROCESSOR" ? "Pay through Merit" : method.type}
+                  </div>
+                  <div className="mt-1 text-navy">
+                    {method.type === "MERIT_PROCESSOR"
+                      ? "Optional 10% processing. Pay this teacher through Merit English after you schedule a lesson."
+                      : method.details}
+                  </div>
                 </li>
               ))}
             </ul>

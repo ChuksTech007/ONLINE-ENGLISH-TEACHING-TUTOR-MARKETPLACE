@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { StatusBadge } from "@/components/StatusBadge";
+import type { SwychrPayment } from "@/lib/swychr";
 
 type Tx = {
   id: string;
@@ -24,17 +25,21 @@ export default function AdminFinancePage() {
   const [amount, setAmount] = useState("10");
   const [reason, setReason] = useState("Promotional credit");
   const [saved, setSaved] = useState("");
+  const [swychr, setSwychr] = useState<SwychrPayment[]>([]);
+  const [payoutBusy, setPayoutBusy] = useState<string | null>(null);
 
   async function load() {
-    const [t, p, s] = await Promise.all([
+    const [t, p, s, pay] = await Promise.all([
       api<Tx[]>("/admin/transactions"),
       api<Pack[]>("/admin/packages"),
       api<Settings>("/admin/settings"),
+      api<SwychrPayment[]>("/admin/payments").catch(() => [] as SwychrPayment[]),
     ]);
     setTxs(t);
     setPackages(p);
     setSettings(s);
     setFee(String(s.contactFee));
+    setSwychr(pay);
   }
   useEffect(() => {
     load();
@@ -45,8 +50,74 @@ export default function AdminFinancePage() {
       <div>
         <h1 className="font-display text-3xl text-navy">Advertising finance</h1>
         <p className="mt-2 text-sm text-navy/60">
-          This ledger is advertising credit only. Lesson fees are paid privately between student and teacher.
+          Advertising wallets stay separate from SwyChr collections. Direct lesson fees never appear here. Optional 10% processor collections do.
         </p>
+      </div>
+
+      <div className="overflow-x-auto rounded-[1.6rem] bg-white shadow-sm">
+        <div className="p-6 pb-0">
+          <h2 className="font-display text-xl text-navy">SwyChr Connect ledger</h2>
+          <p className="mt-1 text-sm text-navy/60">
+            Advertising recharges credit wallets only after SUCCESSFUL status. Lesson collections wait here until you mark the teacher net paid out.
+          </p>
+        </div>
+        <table className="mt-4 w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-navy/10 text-navy/50">
+              <th className="p-4">When</th>
+              <th>Payer</th>
+              <th>Kind</th>
+              <th>USD</th>
+              <th>Teacher net</th>
+              <th>Status</th>
+              <th>Payout</th>
+            </tr>
+          </thead>
+          <tbody>
+            {swychr.length === 0 && (
+              <tr>
+                <td className="p-4 text-navy/50" colSpan={7}>
+                  No SwyChr payments yet.
+                </td>
+              </tr>
+            )}
+            {swychr.map((row) => (
+              <tr key={row.id} className="border-b border-navy/5">
+                <td className="p-4">{new Date(row.createdAt).toLocaleString()}</td>
+                <td>
+                  <div>{row.payer}</div>
+                  <div className="text-xs text-navy/45">{row.email}</div>
+                </td>
+                <td>
+                  <StatusBadge value={row.kind} />
+                </td>
+                <td>${row.amountUsd}</td>
+                <td>{row.kind === "LESSON_COLLECTION" ? `$${row.teacherNetUsd}` : "—"}</td>
+                <td>
+                  <StatusBadge value={row.status} />
+                </td>
+                <td className="pr-4">
+                  {row.kind === "LESSON_COLLECTION" && row.status === "SUCCESSFUL" && row.payoutStatus !== "PAID_OUT" ? (
+                    <button
+                      className="btn-ghost py-1 text-xs"
+                      disabled={payoutBusy === row.id}
+                      onClick={async () => {
+                        setPayoutBusy(row.id);
+                        await api(`/admin/payments/${row.id}/mark-paid-out`, { method: "POST" });
+                        setPayoutBusy(null);
+                        await load();
+                      }}
+                    >
+                      Mark paid out
+                    </button>
+                  ) : (
+                    <StatusBadge value={row.payoutStatus} />
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
       <form
         className="rounded-[1.6rem] bg-white p-6 shadow-sm"

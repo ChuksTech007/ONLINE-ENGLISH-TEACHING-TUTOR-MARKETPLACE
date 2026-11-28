@@ -4,7 +4,7 @@
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 Write-Host "Starting Merit English API on http://localhost:4000"
-Start-Process -FilePath "node" -ArgumentList ".\dist\src\main.js" -WorkingDirectory (Join-Path $root "backend")
+Start-Process -FilePath "node" -ArgumentList ".\dist\main.js" -WorkingDirectory (Join-Path $root "backend")
 
 Write-Host "Starting website on http://localhost:3000"
 Start-Process -FilePath "node" -ArgumentList @(".\node_modules\next\dist\bin\next","dev","--port","3000") -WorkingDirectory (Join-Path $root "frontend")
