@@ -6,6 +6,8 @@ import { Check } from "lucide-react";
 import { api } from "@/lib/api";
 import { FAQ } from "@/components/FAQ";
 import { teacherFaqs } from "@/lib/faqs";
+import { youtubeEmbed } from "@/lib/photos";
+import { TEACHER_LANDING_VIDEO } from "@/lib/teacherLanding";
 import { Reveal } from "@/components/Reveal";
 
 const reasons = [
@@ -49,27 +51,42 @@ export default function BecomeTeacherPage() {
       .catch(() => undefined);
   }, []);
 
+  const landingVideo = youtubeEmbed(TEACHER_LANDING_VIDEO);
+
   return (
     <div>
       <section className="relative isolate overflow-hidden bg-navy text-cream">
         <img src="/images/teacher-walk.jpg" alt="" className="kenburns absolute inset-0 h-full w-full object-cover opacity-35" />
         <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/85 to-navy/40" />
-        <div className="relative mx-auto max-w-6xl px-4 py-20 md:py-28">
-          <p className="text-sm uppercase tracking-[0.22em] text-gold">Teach on Merit English</p>
-          <h1 className="mt-4 max-w-4xl font-display text-4xl leading-tight md:text-6xl">
-            Find students. Teach independently. Keep 100% of your earnings.
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-cream/80">
-            Your teaching skills deserve to be rewarded. Merit English lets you showcase your services, connect with students worldwide, and manage your lessons independently. No commission on teaching fees. No compulsory revenue sharing.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/register/teacher" className="btn-gold">
-              Get started — join as a teacher
-            </Link>
-            <Link href="/login/teacher" className="rounded-full border border-cream/30 px-5 py-3 text-cream">
-              Login — existing teachers
-            </Link>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 md:grid-cols-[1.05fr_0.95fr] md:py-28">
+          <div>
+            <p className="text-sm uppercase tracking-[0.22em] text-gold">Teach on Merit English</p>
+            <h1 className="mt-4 max-w-4xl font-display text-4xl leading-tight md:text-6xl">
+              Find students. Teach independently. Keep 100% of your earnings.
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-cream/80">
+              Your teaching skills deserve to be rewarded. Merit English lets you showcase your services, connect with students worldwide, and manage your lessons independently. No commission on teaching fees. No compulsory revenue sharing.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/register/teacher" className="btn-gold">
+                Get started — join as a teacher
+              </Link>
+              <Link href="/login/teacher" className="rounded-full border border-cream/30 px-5 py-3 text-cream">
+                Login — existing teachers
+              </Link>
+            </div>
           </div>
+          {landingVideo && (
+            <div className="overflow-hidden rounded-[1.8rem] border border-white/15 bg-navy/50 shadow-2xl shadow-black/30">
+              <iframe
+                title="How independent English teaching works"
+                src={`${landingVideo}?rel=0`}
+                className="aspect-video w-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          )}
         </div>
       </section>
 
