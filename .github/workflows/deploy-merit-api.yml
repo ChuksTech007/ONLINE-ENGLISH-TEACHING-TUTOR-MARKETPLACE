@@ -2,8 +2,6 @@ name: Deploy Merit API
 on:
   push:
     branches: [ main ]
-    paths:
-      - 'backend/**'
 
 jobs:
   build-and-deploy:
